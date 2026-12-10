@@ -11,10 +11,12 @@ groups <- read_excel(groupFilename, sheet = "Groups")
 
 groupAssessment <- function(geneData, numberOfDatasets) {
   # get number of datasets in which each gene appeared:
-  finalData <- as.data.frame(table(geneData$hgnc_id))
+  #finalData <- as.data.frame(table(geneData$hgnc_id))
+  finalData <- aggregate(weights ~ hgnc_id, data = geneData, FUN = sum)
   colnames(finalData) <- c("hgnc_id", "occurrence")
   # compute occurrence
-  finalData$reproducibility <- finalData$occurrence / numberOfDatasets
+  #finalData$reproducibility <- finalData$occurrence / numberOfDatasets
+  finalData$reproducibility <- finalData$occurrence / sum(unique(geneData[c("origin", "weights")])$weights)
   # for each gene, compute meanlog2FC, sdlog2FC, FCagreement
   finalData$meanLog2FC <- NA
   finalData$sdLog2FC <- NA
@@ -35,6 +37,7 @@ groupAssessment <- function(geneData, numberOfDatasets) {
 data <- read.csv2(filename, header = TRUE, sep = "\t")
 
 data[,3:4] <- sapply(data[,3:4], as.numeric)
+data[,14] <- sapply(data[14], as.numeric)
 
 # Characterising individal groups
 

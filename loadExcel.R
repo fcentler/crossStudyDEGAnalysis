@@ -11,7 +11,7 @@ setwd("set/to/location/of/input/file")
 
 excelInputFileName <- "DEG-Analyses-Results.xlsx"
 indexSheetName <- "Index"
-indexRange <- "U1:Y80"
+indexRange <- "U1:Z80"
 
 # load sheet "Index", get all info describing the setup of the individual sheets
 indexInfo <- read_excel(excelInputFileName, sheet = indexSheetName, range = indexRange)
@@ -113,7 +113,12 @@ dataList <- lapply(sheets$sheetName, function(sheet) {
   fileConn <- file("SheetStatistics.tsv", open = "a")
   writeLines(paste(sheet, before, after, DEGs, finalData$containsNonDEG[1], sum(is.na(finalData$ColLog2FC)), sum(is.na(finalData$ColAdjP)), is.numeric(finalData$ColLog2FC[1]), is.numeric(finalData$ColAdjP[1]), nrow(finalData) - length(unique(finalData$ColGeneName)),  sep = "\t"), fileConn)
   close(fileConn)
-  
+
+  if (is.na(indexInfo[sheets$sheetName==sheet, 6])) {
+    finalData$weights <- 1.0
+    } else {
+      finalData$weights <- as.numeric(indexInfo[sheets$sheetName==sheet, 6])
+    }
   return(finalData)
 })
 
@@ -123,6 +128,7 @@ dataList <- lapply(sheets$sheetName, function(sheet) {
 
 # Select Ensembl as the BioMart database
 ensembl <- useEnsembl(biomart = "genes", dataset = "hsapiens_gene_ensembl")
+#ensembl <- useEnsembl(biomart = "genes", dataset = "hsapiens_gene_ensembl", host="https://jun2026.archive.ensembl.org")
 
 # List attributes to find the exact names
 #listAttributes(ensembl)
